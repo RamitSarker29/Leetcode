@@ -1,4 +1,4 @@
-# 1954. Replace All Digits with Characters
+# 1844. Replace All Digits with Characters
 
 ## Problem
 
