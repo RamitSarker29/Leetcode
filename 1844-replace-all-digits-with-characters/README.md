@@ -1,44 +1,348 @@
-<h2><a href="https://leetcode.com/problems/replace-all-digits-with-characters">1954. Replace All Digits with Characters</a></h2><h3>Easy</h3><hr><p>You are given a <strong>0-indexed</strong> string <code>s</code> that has lowercase English letters in its <strong>even</strong> indices and digits in its <strong>odd</strong> indices.</p>
+# 1954. Replace All Digits with Characters
 
-<p>You must perform an operation <code>shift(c, x)</code>, where <code>c</code> is a character and <code>x</code> is a digit, that returns the <code>x<sup>th</sup></code> character after <code>c</code>.</p>
+## Problem
 
-<ul>
-	<li>For example, <code>shift(&#39;a&#39;, 5) = &#39;f&#39;</code> and <code>shift(&#39;x&#39;, 0) = &#39;x&#39;</code>.</li>
-</ul>
+You are given a string `s` containing lowercase English letters at even indices and digits at odd indices.
 
-<p>For every <strong>odd</strong> index <code>i</code>, you want to replace the digit <code>s[i]</code> with the result of the <code>shift(s[i-1], s[i])</code> operation.</p>
+For every digit, we need to replace it with a character obtained by shifting the previous character forward by the value of that digit.
 
-<p>Return <code>s</code><em> </em>after replacing all digits. It is <strong>guaranteed</strong> that<em> </em><code>shift(s[i-1], s[i])</code><em> </em>will never exceed<em> </em><code>&#39;z&#39;</code>.</p>
+The shifting operation is:
 
-<p><strong>Note</strong> that <code>shift(c, x)</code> is <strong>not</strong> a preloaded function, but an operation <em>to be implemented</em> as part of the solution.</p>
+```python
+shift(c, x) = chr(ord(c) + x)
+```
 
-<p>&nbsp;</p>
-<p><strong class="example">Example 1:</strong></p>
+For example:
+- `shift('a', 1) = 'b'`
+- `shift('a', 5) = 'f'`
+- `shift('x', 0) = 'x'`
 
-<pre>
-<strong>Input:</strong> s = &quot;a1c1e1&quot;
-<strong>Output:</strong> &quot;abcdef&quot;
-<strong>Explanation: </strong>The digits are replaced as follows:
-- s[1] -&gt; shift(&#39;a&#39;,1) = &#39;b&#39;
-- s[3] -&gt; shift(&#39;c&#39;,1) = &#39;d&#39;
-- s[5] -&gt; shift(&#39;e&#39;,1) = &#39;f&#39;</pre>
+We need to replace every digit and return the modified string.
 
-<p><strong class="example">Example 2:</strong></p>
+## Examples
 
-<pre>
-<strong>Input:</strong> s = &quot;a1b2c3d4e&quot;
-<strong>Output:</strong> &quot;abbdcfdhe&quot;
-<strong>Explanation: </strong>The digits are replaced as follows:
-- s[1] -&gt; shift(&#39;a&#39;,1) = &#39;b&#39;
-- s[3] -&gt; shift(&#39;b&#39;,2) = &#39;d&#39;
-- s[5] -&gt; shift(&#39;c&#39;,3) = &#39;f&#39;
-- s[7] -&gt; shift(&#39;d&#39;,4) = &#39;h&#39;</pre>
+**Example 1:**
 
-<p>&nbsp;</p>
-<p><strong>Constraints:</strong></p>
+```python
+Input: s = "a1c1e1"
+Output: "abcdef"
+```
 
-<ul>
-	<li><code>1 &lt;= s.length &lt;= 100</code></li>
-	<li><code>s</code> consists only of lowercase English letters and digits.</li>
-	<li><code>shift(s[i-1], s[i]) &lt;= &#39;z&#39;</code> for all <strong>odd</strong> indices <code>i</code>.</li>
-</ul>
+Explanation:
+- `a + 1 = b`
+- `c + 1 = d`
+- `e + 1 = f`
+
+**Example 2:**
+
+```python
+Input: s = "a1b2c3d4e"
+Output: "abbdcfdhe"
+```
+
+Explanation:
+- `a + 1 = b`
+- `b + 2 = d`
+- `c + 3 = f`
+- `d + 4 = h`
+
+The final character `e` remains unchanged because it is a letter, not a digit.
+
+## Approach: String Traversal + ASCII Manipulation
+
+We traverse the string character by character.
+
+For every character:
+- If it is a digit, convert the previous character into its ASCII value, add the digit, and convert the result back into a character.
+- If it is not a digit, simply add it to the result.
+
+We use three Python functions:
+
+### 1. `isdigit()`
+
+```python
+s[i].isdigit()
+```
+
+Checks whether the current character is a digit.
+
+For example:
+
+```python
+'a'.isdigit()  # False
+'5'.isdigit()  # True
+```
+
+### 2. `ord()`
+
+```python
+ord('a')
+```
+
+Converts a character into its Unicode code point.
+
+For lowercase English letters, the values are consecutive:
+
+| Character | ASCII value |
+|---|---:|
+| a | 97 |
+| b | 98 |
+| c | 99 |
+| d | 100 |
+| e | 101 |
+
+For example:
+
+```python
+ord('a') = 97
+```
+
+### 3. `chr()`
+
+```python
+chr(98)
+```
+
+Converts a Unicode code point back into a character.
+
+For example:
+
+```python
+chr(98) = 'b'
+```
+
+Combining `ord()` and `chr()` allows us to shift characters easily.
+
+For example:
+
+```python
+chr(ord('a') + 2)
+```
+
+Calculation:
+
+```python
+chr(97 + 2)
+chr(99)
+'c'
+```
+
+Therefore, shifting `'a'` by `2` gives `'c'`.
+
+## Code
+
+```python
+class Solution:
+    def replaceDigits(self, s: str) -> str:
+        res = []
+
+        for i in range(len(s)):
+            if s[i].isdigit():
+                res.append(chr(ord(s[i - 1]) + int(s[i])))
+            else:
+                res.append(s[i])
+
+        return ''.join(res)
+```
+
+## Code Explanation
+
+### 1. Initialize the result list
+
+```python
+res = []
+```
+
+We create an empty list to store the modified characters.
+
+We use a list because strings in Python are immutable. Instead of modifying the original string, we build the result character by character.
+
+### 2. Traverse the string
+
+```python
+for i in range(len(s)):
+```
+
+We iterate through every index of the string.
+
+### 3. Check whether the character is a digit
+
+```python
+if s[i].isdigit():
+```
+
+If the current character is a digit, we need to replace it.
+
+### 4. Shift the previous character
+
+```python
+res.append(chr(ord(s[i - 1]) + int(s[i])))
+```
+
+This is the main logic.
+
+Let's break it down:
+
+- `s[i - 1]` gets the character immediately before the current digit.
+- `ord(s[i - 1])` converts that character into its Unicode code point.
+- `int(s[i])` converts the digit from a string into an integer.
+- We add the digit to the character's code point.
+- `chr()` converts the resulting value back into a character.
+- `append()` adds the new character to the result list.
+
+For example, if:
+
+```python
+s[i - 1] = 'a'
+s[i] = '2'
+```
+
+Then:
+
+```python
+chr(ord('a') + int('2'))
+chr(97 + 2)
+chr(99)
+'c'
+```
+
+So `'2'` gets replaced with `'c'`.
+
+### 5. Keep letters unchanged
+
+```python
+else:
+    res.append(s[i])
+```
+
+If the current character is not a digit, we simply add it to the result list without changing it.
+
+### 6. Convert the list into a string
+
+```python
+return ''.join(res)
+```
+
+Finally, we use `join()` to combine all characters in the result list into a single string.
+
+## Dry Run
+
+Consider:
+
+```python
+s = "a1c1e1"
+```
+
+Initially:
+
+```python
+res = []
+```
+
+We traverse the string character by character.
+
+| Index (`i`) | `s[i]` | Operation | Character added | `res` |
+|---:|---|---|---|---|
+| 0 | `a` | Letter, unchanged | `a` | `['a']` |
+| 1 | `1` | Shift `a` by 1 | `b` | `['a', 'b']` |
+| 2 | `c` | Letter, unchanged | `c` | `['a', 'b', 'c']` |
+| 3 | `1` | Shift `c` by 1 | `d` | `['a', 'b', 'c', 'd']` |
+| 4 | `e` | Letter, unchanged | `e` | `['a', 'b', 'c', 'd', 'e']` |
+| 5 | `1` | Shift `e` by 1 | `f` | `['a', 'b', 'c', 'd', 'e', 'f']` |
+
+After the loop:
+
+```python
+res = ['a', 'b', 'c', 'd', 'e', 'f']
+```
+
+We combine the list:
+
+```python
+''.join(res)
+```
+
+**Final Output:**
+
+```python
+"abcdef"
+```
+
+## Why Does It Work?
+
+The problem guarantees that every digit appears at an odd index and the character immediately before it is a lowercase English letter.
+
+The Unicode code points of lowercase English letters are consecutive.
+
+Therefore, adding the digit's integer value to the previous character's code point gives exactly the shifted character.
+
+Our algorithm:
+1. Preserves every existing letter.
+2. Replaces every digit with the correctly shifted previous character.
+3. Combines all resulting characters in their original order.
+
+Since every character is processed exactly once, all digits are replaced correctly.
+
+## Algorithm
+
+1. Create an empty list `res`.
+2. Traverse the string using a loop.
+3. For every character:
+   - If it is a digit:
+     - Get the previous character.
+     - Convert it using `ord()`.
+     - Convert the digit into an integer.
+     - Add the digit to the character's code point.
+     - Convert the result back using `chr()`.
+     - Append the shifted character.
+   - Otherwise, append the original character.
+4. Join the result list into a string.
+5. Return the modified string.
+
+## Complexity Analysis
+
+Let `n` be the length of the input string.
+
+**Time Complexity: O(n)**
+
+- We traverse the string exactly once.
+- Each character requires constant-time operations.
+- Joining the result list takes O(n).
+
+Therefore, the overall time complexity is **O(n)**.
+
+**Space Complexity: O(n)**
+
+We create a result list containing all `n` characters of the modified string.
+
+Therefore, the auxiliary space complexity is **O(n)**.
+
+## Concepts Used
+
+- String Traversal
+- ASCII / Unicode Character Manipulation
+- Type Conversion
+- List Operations
+- String Building
+
+## Python Features Used
+
+- `isdigit()` to check whether a character is a digit.
+- `ord()` to convert a character into its Unicode code point.
+- `chr()` to convert a code point back into a character.
+- `int()` to convert a digit character into an integer.
+- `append()` to add characters to a list.
+- `join()` to combine a list of characters into a string.
+
+## Key Takeaways
+
+- `ord()` converts a character into its Unicode code point.
+- `chr()` converts a code point back into a character.
+- Adding an integer to a character's code point shifts it forward.
+- `isdigit()` helps distinguish digits from letters.
+- Building a string using a list and `join()` is an efficient approach.
+- A single traversal is sufficient to solve this problem.
+
+## Author
+
+**Ramit Sarker**
