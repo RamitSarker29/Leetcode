@@ -1,4 +1,4 @@
-# 4275. Traffic Signal Color
+# 3894. Traffic Signal Color
 
 ## Problem
 
